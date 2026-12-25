@@ -413,7 +413,7 @@ addEventListener('resize', () => requestAnimationFrame(syncDockH), {
 polishV2()
 /* polish-v2-js-end */
 /* local-img-map-start */
-window.JH_LOCAL_IMG = {"bareskrim-bongkar-5-jaringan": "/assets/berita/menit-bareskrim.png"}
+window.JH_LOCAL_IMG = {"bareskrim-bongkar-5-jaringan": "/assets/berita/menit-bareskrim.png", "2026-12-23-bareskrim-bongkar-6-kasus": "/assets/berita/justisio-bareskrim.jpg"}
 /* local-img-map-end */
 /* news-thumb-js-start */
 const OG_MEM = new Map()
