@@ -664,3 +664,142 @@ if (document.readyState === 'loading') {
 }
 window.addEventListener('load', mountFooterCopy, { once: true })
 /* footer-copy-js-end */
+/* home-stats-js-start */
+const HS_ICO = {
+  bank: '<rect width="20" height="12" x="2" y="6" rx="2"/>' +
+    '<circle cx="12" cy="12" r="2"/>' +
+    '<path d="M6 12h.01M18 12h.01"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01' +
+    'C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72' +
+    'a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>' +
+    '<path d="m9 12 2 2 4-4"/>',
+  chart: '<line x1="12" x2="12" y1="20" y2="10"/>' +
+    '<line x1="18" x2="18" y1="20" y2="4"/>' +
+    '<line x1="6" x2="6" y1="20" y2="16"/>'
+}
+const hsSvg = (k, s = 18) =>
+  `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" ` +
+  'fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" ' +
+  `aria-hidden="true">${HS_ICO[k] || ''}</svg>`
+
+const enhanceHomeStats = () => {
+  document.querySelectorAll('.home-wide').forEach(el => {
+    el.classList.remove('home-wide')
+  })
+  const p = document.body.dataset.page
+  const isHome = p == 'beranda' ||
+    (!p && (location.pathname == '/' || location.pathname == '/index.html'))
+  if (!isHome) return
+  const root = document.querySelector('#app .view') ||
+    document.querySelector('#app')
+  if (!root) return
+
+  let cards = [...root.querySelectorAll('.num')]
+    .map(el => el.closest('.card, .stat, article, li') || el.parentElement)
+    .filter(Boolean)
+  if (cards.length < 2) {
+    const rx = /286[,.]84|perputaran dana|konten ditangani/i
+    cards = [...root.querySelectorAll('.card, .stat, section > div > div')]
+      .filter(el => rx.test(el.textContent) && el.children.length <= 4)
+  }
+  cards = [...new Set(cards)]
+
+  if (cards.length >= 2) {
+    let grid = cards[0].parentElement
+    if (!grid || !cards.every(c => c.parentElement === grid)) {
+      const hc = cards.find(c => /286|ppatk|perputaran/i.test(c.textContent))
+      if (hc && hc.parentElement) grid = hc.parentElement
+    }
+    if (grid && grid.children.length >= 2 && grid.children.length <= 5) {
+      let anc = grid.parentElement
+      while (anc && anc !== document.body && anc !== document.documentElement) {
+        const mw = parseFloat(getComputedStyle(anc).maxWidth)
+        if (!anc.classList.contains('hero') && isFinite(mw) && mw > 0 && mw < 1200) {
+          anc.classList.add('home-wide')
+        }
+        if (anc.id === 'app') break
+        anc = anc.parentElement
+      }
+
+      if (!grid.dataset.statsReady) {
+        grid.dataset.statsReady = '1'
+        grid.classList.add('stats-showcase')
+        if (!grid.previousElementSibling?.classList.contains('stats-head')) {
+          const hd = document.createElement('div')
+          hd.className = 'stats-head'
+          hd.innerHTML =
+            '<span class="stats-eye">Ringkasan data</span>' +
+            '<small>Perputaran dana &amp; penanganan konten</small>'
+          grid.parentNode.insertBefore(hd, grid)
+        }
+        const kids = [...grid.children]
+        let heroIdx = kids.findIndex(c =>
+          /286|ppatk|perputaran/i.test(c.textContent || '')
+        )
+        if (heroIdx < 0) heroIdx = 0
+
+        kids.forEach((c, i) => {
+          const txt = c.textContent || ''
+          const isHero = i === heroIdx
+          c.classList.add('stat-card', isHero ? 'stat-hero' : 'stat-sub')
+          let badge = 'Data Resmi'
+          let ico = 'chart'
+          if (isHero) {
+            badge = /ppatk/i.test(txt) ? 'PPATK · 2025' : 'Data Utama'
+            ico = 'bank'
+          } else if (/2026/.test(txt)) {
+            c.classList.add('is-2026')
+            badge = '2026 · Berjalan'
+            ico = 'shield'
+          } else if (/2025/.test(txt)) {
+            c.classList.add('is-2025')
+            badge = '2025 · Tahunan'
+            ico = 'chart'
+          }
+          const valEl = c.querySelector('.num, b, strong, h3, h2') ||
+            c.firstElementChild
+          if (valEl) valEl.classList.add('stat-val')
+          ;[...c.children].forEach(el => {
+            if (el !== valEl && !el.classList.contains('stat-top')) {
+              el.classList.add('stat-lbl')
+            }
+          })
+          if (!c.querySelector('.stat-top')) {
+            const top = document.createElement('div')
+            top.className = 'stat-top'
+            top.setAttribute('aria-hidden', 'true')
+            top.innerHTML =
+              `<span class="stat-badge">${badge}</span>` +
+              `<span class="stat-ico">${hsSvg(ico, isHero ? 20 : 18)}</span>`
+            c.prepend(top)
+          }
+        })
+      }
+    }
+  }
+
+  root.querySelectorAll('h2').forEach(h => {
+    const t = h.textContent || ''
+    if (!/mau apa hari ini|setelah kamu melapor/i.test(t)) return
+    h.classList.add('home-h2')
+    const nx = h.nextElementSibling
+    if (nx && nx.children.length === 4) {
+      nx.classList.add('home-grid-4')
+      if (/setelah kamu/i.test(t)) nx.classList.add('is-steps')
+    }
+  })
+}
+
+if (typeof render == 'function' && !render._hsW) {
+  const _origRH = render
+  const _newRH = function () { _origRH(); enhanceHomeStats() }
+  _newRH._hsW = 1
+  render = _newRH
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', enhanceHomeStats, { once: true })
+} else {
+  enhanceHomeStats()
+}
+/* home-stats-js-end */
