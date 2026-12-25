@@ -414,7 +414,7 @@ polishV2()
 /* polish-v2-js-end */
 /* news-thumb-js-start */
 const OG_MEM = new Map()
-const OG_KEY = 'jh_og_v1:'
+const OG_KEY = 'jh_og_v2:'
 const TB_ART =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
   'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
@@ -570,3 +570,66 @@ if (typeof render == 'function' && !render._thumbW) {
 }
 enhanceNewsThumbs()
 /* news-thumb-js-end */
+/* news-filter-fix-js-start */
+const syncNewsGrid = (grid, animateNew) => {
+  if (!grid) return
+  const cards = [...grid.querySelectorAll('.news-card')]
+  const vis = cards.filter(c => !c.hidden)
+  const n = vis.length
+  const sig = vis.map(c => cards.indexOf(c)).join(',')
+  if (animateNew && grid.dataset.visSig === sig) return
+  const feat = n >= 5 && n % 3 === 2
+  const even = n === 2 || n === 4
+  grid.classList.toggle('has-feat', feat)
+  grid.classList.toggle('one-item', n === 1)
+  grid.classList.toggle('even-items', even)
+  cards.forEach(c => {
+    const isF = feat && c === vis[0]
+    c.classList.toggle('is-feat', isF)
+    if (animateNew && !c.hidden) c.style.opacity = ''
+  })
+  const hadPrev = grid.dataset.visSig !== undefined
+  grid.dataset.visSig = sig
+  const canAnim = animateNew && hadPrev &&
+    !(typeof calm == 'function' && calm())
+  if (canAnim) {
+    vis.forEach((c, i) => {
+      if (c._fltAnim) c._fltAnim.cancel()
+      c._fltAnim = c.animate(
+        {
+          opacity: [0, 1],
+          transform: ['translateY(10px) scale(.985)', 'none']
+        },
+        {
+          duration: 260,
+          delay: Math.min(i * 35, 140),
+          easing: 'cubic-bezier(.22,1,.36,1)'
+        }
+      )
+    })
+  }
+}
+
+const bindNewsFilter = () => {
+  if (document.body.dataset.page != 'berita') return
+  const grid = document.querySelector('#app .news-grid')
+  if (!grid) return
+  syncNewsGrid(grid, false)
+  if (grid.dataset.filterObs) return
+  grid.dataset.filterObs = '1'
+  const obs = new MutationObserver(() => syncNewsGrid(grid, true))
+  obs.observe(grid, {
+    attributes: true,
+    attributeFilter: ['hidden'],
+    subtree: true
+  })
+}
+
+if (typeof render == 'function' && !render._fltW) {
+  const _origRF = render
+  const _newRF = function () { _origRF(); bindNewsFilter() }
+  _newRF._fltW = 1
+  render = _newRF
+}
+bindNewsFilter()
+/* news-filter-fix-js-end */
