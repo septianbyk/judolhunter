@@ -871,3 +871,165 @@ body.hc .ft-tag{color:#1e293b}
   .ft-tag{font-size:.82rem}
 }
 /* footer-clean-end */
+/* news-thumb-css-start */
+.news-wrap{max-width:1120px}
+.news-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.25rem;
+  align-items:stretch;
+}
+.news-card.has-thumb{
+  padding:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+.news-thumb{
+  position:relative;
+  aspect-ratio:16/9;
+  width:100%;
+  overflow:hidden;
+  flex:none;
+  isolation:isolate;
+  transform:translateZ(0);
+  background:linear-gradient(135deg,var(--tb-c1,#08152F),var(--tb-c2,#2563EB));
+}
+.news-thumb::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);
+  background-size:16px 16px;
+  opacity:.55;
+  pointer-events:none;
+}
+.news-thumb::after{
+  content:'';
+  position:absolute;
+  right:-22%;
+  top:-38%;
+  width:72%;
+  height:140%;
+  background:radial-gradient(circle,var(--tb-glow,rgba(96,165,250,.4)),transparent 68%);
+  pointer-events:none;
+}
+.news-fb{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:.85rem .95rem;
+  color:#fff;
+}
+.nf-top{display:flex;align-items:center}
+.nf-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.26rem .62rem;
+  border-radius:99px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  font-size:.73rem;
+  font-weight:700;
+  letter-spacing:.015em;
+}
+.nf-art{
+  position:absolute;
+  right:.8rem;
+  bottom:.45rem;
+  width:64px;
+  height:64px;
+  color:#fff;
+  opacity:.2;
+  pointer-events:none;
+  transition:transform .38s var(--ease,cubic-bezier(.22,1,.36,1));
+}
+.nf-art svg{display:block;width:100%;height:100%}
+.nf-bot span{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.72);
+}
+.news-img{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .35s var(--ease,ease),
+    transform .45s var(--ease,cubic-bezier(.22,1,.36,1));
+}
+.news-img.ready{opacity:1}
+.news-body{
+  display:flex;
+  flex-direction:column;
+  gap:.4rem;
+  padding:1.15rem 1.25rem 1.1rem;
+  flex:1;
+}
+.news-card.has-thumb .news-meta{
+  margin-top:auto;
+  padding-top:.75rem;
+}
+.news-card.has-thumb h3{margin:0;line-height:1.34}
+.news-card.has-thumb p{margin:0;flex:0;margin-bottom:.35rem}
+
+body.hc .news-card.has-thumb{padding:0}
+body.hc .news-thumb{border-bottom:1.5px solid #334155}
+body.hc .nf-badge{
+  background:rgba(0,0,0,.62);
+  border-color:rgba(255,255,255,.85);
+}
+
+@media(hover:hover){
+  a.news-card:hover .news-img.ready{transform:scale(1.045)}
+  a.news-card:hover .nf-art{transform:scale(1.07) rotate(-2deg)}
+}
+@media(min-width:900px){
+  .news-grid.has-feat .news-card.is-feat{
+    grid-column:span 2;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+  }
+  .news-grid.has-feat .news-card.is-feat .news-thumb{
+    aspect-ratio:auto;
+    height:100%;
+    min-height:255px;
+  }
+  .news-grid.has-feat .news-card.is-feat .news-body{
+    padding:1.45rem 1.55rem 1.3rem;
+  }
+  .news-grid.has-feat .news-card.is-feat h3{
+    font-size:1.35rem;
+    line-height:1.28;
+  }
+  .news-grid.has-feat .news-card.is-feat p{font-size:.97rem}
+  body.hc .news-grid.has-feat .news-card.is-feat .news-thumb{
+    border-bottom:0;
+    border-right:1.5px solid #334155;
+  }
+}
+@media(max-width:899px){
+  .news-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .news-grid.has-feat .news-card.is-feat{grid-column:span 2}
+  .news-grid.has-feat .news-card.is-feat .news-thumb{aspect-ratio:21/10}
+}
+@media(max-width:600px){
+  .news-grid{grid-template-columns:1fr;gap:.95rem}
+  .news-grid.has-feat .news-card.is-feat{grid-column:span 1}
+  .news-grid.has-feat .news-card.is-feat .news-thumb{aspect-ratio:16/9}
+  .news-body{padding:1rem 1.05rem .95rem}
+  .nf-art{width:54px;height:54px}
+}
+/* news-thumb-css-end */

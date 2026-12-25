@@ -412,3 +412,161 @@ addEventListener('resize', () => requestAnimationFrame(syncDockH), {
 })
 polishV2()
 /* polish-v2-js-end */
+/* news-thumb-js-start */
+const OG_MEM = new Map()
+const OG_KEY = 'jh_og_v1:'
+const TB_ART =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ' +
+  'aria-hidden="true">' +
+  '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16' +
+  'a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/>' +
+  '<path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>'
+const TB_ICO =
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
+  'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+  'stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>' +
+  '<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg>'
+
+const srcTheme = s => {
+  const k = (s || '').toLowerCase()
+  if (/antara/.test(k)) return ['#0A1F4D', '#1D4ED8', 'rgba(96,165,250,.45)']
+  if (/bisnis/.test(k)) return ['#0E2240', '#1E3A8A', 'rgba(251,191,36,.38)']
+  if (/katadata/.test(k)) return ['#08243E', '#0E7490', 'rgba(34,211,238,.36)']
+  if (/kompas|detik|tempo|cnn|cnbc/.test(k)) {
+    return ['#131C3A', '#2563EB', 'rgba(129,140,248,.4)']
+  }
+  return ['#08152F', '#2563EB', 'rgba(96,165,250,.4)']
+}
+
+const ogGet = url => {
+  if (OG_MEM.has(url)) return OG_MEM.get(url)
+  try {
+    const raw = sessionStorage.getItem(OG_KEY + url)
+    if (raw) {
+      const d = JSON.parse(raw)
+      OG_MEM.set(url, d.u || '')
+      return d.u || ''
+    }
+  } catch {}
+  return undefined
+}
+
+const ogSet = (url, img) => {
+  OG_MEM.set(url, img || '')
+  try {
+    sessionStorage.setItem(OG_KEY + url, JSON.stringify({ u: img || '' }))
+  } catch {}
+}
+
+const mountOgImg = (box, src) => {
+  if (!src || box.querySelector('img.news-img')) return
+  const im = new Image()
+  im.className = 'news-img'
+  im.alt = ''
+  im.loading = 'lazy'
+  im.decoding = 'async'
+  im.referrerPolicy = 'no-referrer'
+  im.onload = () => {
+    if (im.naturalWidth >= 160 && im.naturalHeight >= 90) {
+      im.classList.add('ready')
+      box.classList.add('has-img')
+    } else {
+      im.remove()
+    }
+  }
+  im.onerror = () => {
+    im.remove()
+    if (box.dataset.ogUrl) ogSet(box.dataset.ogUrl, '')
+  }
+  im.src = src
+  box.append(im)
+}
+
+const fetchOg = (box, url) => {
+  if (!url) return
+  box.dataset.ogUrl = url
+  const cached = ogGet(url)
+  if (cached !== undefined) {
+    if (cached) mountOgImg(box, cached)
+    return
+  }
+  fetch('/api/og?url=' + encodeURIComponent(url))
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      const img = d && typeof d.image == 'string' ? d.image : ''
+      ogSet(url, img)
+      if (img && box.isConnected) mountOgImg(box, img)
+    })
+    .catch(() => {})
+}
+
+const enhanceNewsThumbs = () => {
+  const root = document.querySelector('#app .view') ||
+    document.querySelector('#app')
+  if (!root) return
+  const isBerita = document.body.dataset.page == 'berita'
+  const cards = [...root.querySelectorAll('.news-card')]
+  cards.forEach(c => {
+    if (c.dataset.thumbReady || c.querySelector('.news-thumb, img')) return
+    c.dataset.thumbReady = '1'
+    c.classList.add('has-thumb')
+    const srcEl = c.querySelector('.news-src')
+    const srcName = srcEl ? srcEl.textContent.trim() : 'Berita'
+    const [c1, c2, glow] = srcTheme(srcName)
+    const body = document.createElement('div')
+    body.className = 'news-body'
+    while (c.firstChild) body.append(c.firstChild)
+    const box = document.createElement('div')
+    box.className = 'news-thumb'
+    box.style.setProperty('--tb-c1', c1)
+    box.style.setProperty('--tb-c2', c2)
+    box.style.setProperty('--tb-glow', glow)
+    const fb = document.createElement('div')
+    fb.className = 'news-fb'
+    fb.setAttribute('aria-hidden', 'true')
+    const top = document.createElement('div')
+    top.className = 'nf-top'
+    const bdg = document.createElement('span')
+    bdg.className = 'nf-badge'
+    bdg.innerHTML = TB_ICO
+    bdg.append(document.createTextNode(srcName))
+    top.append(bdg)
+    const art = document.createElement('div')
+    art.className = 'nf-art'
+    art.innerHTML = TB_ART
+    const bot = document.createElement('div')
+    bot.className = 'nf-bot'
+    const tag = document.createElement('span')
+    tag.textContent = 'Artikel Terkait'
+    bot.append(tag)
+    fb.append(top, art, bot)
+    box.append(fb)
+    c.append(box, body)
+    const manual = c.dataset.img || ''
+    const href = c.tagName == 'A' ? (c.getAttribute('href') || '') : ''
+    if (manual) mountOgImg(box, manual)
+    else if (/^https?:\/\//.test(href)) fetchOg(box, href)
+  })
+  if (isBerita && cards.length) {
+    const grid = cards[0].closest('.grid')
+    const wrap = cards[0].closest('.wrap')
+    if (wrap) wrap.classList.add('news-wrap')
+    if (grid) {
+      grid.classList.add('news-grid')
+      const feat = cards.length >= 5 && cards.length % 3 === 2
+      grid.classList.toggle('has-feat', feat)
+      cards.forEach((c, i) => c.classList.toggle('is-feat', feat && i === 0))
+    }
+  }
+}
+
+if (typeof render == 'function' && !render._thumbW) {
+  const _origRT = render
+  const _newRT = function () { _origRT(); enhanceNewsThumbs() }
+  _newRT._thumbW = 1
+  render = _newRT
+}
+enhanceNewsThumbs()
+/* news-thumb-js-end */
