@@ -638,3 +638,29 @@ if (typeof render == 'function' && !render._fltW) {
 }
 bindNewsFilter()
 /* news-filter-fix-js-end */
+/* footer-copy-js-start */
+const mountFooterCopy = () => {
+  const ft = document.querySelector('body > footer') ||
+    document.querySelector('footer')
+  if (!ft) return
+  ft.querySelectorAll('.ft-copy').forEach(n => n.remove())
+  const el = document.createElement('div')
+  el.className = 'ft-copy'
+  const s = document.createElement('span')
+  s.textContent = "\u00a9 2026 Septian. All rights reserved."
+  el.appendChild(s)
+  ft.appendChild(el)
+}
+if (typeof render == 'function' && !render._ftcW) {
+  const _origRFT = render
+  const _newRFT = function () { _origRFT(); mountFooterCopy() }
+  _newRFT._ftcW = 1
+  render = _newRFT
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mountFooterCopy, { once: true })
+} else {
+  mountFooterCopy()
+}
+window.addEventListener('load', mountFooterCopy, { once: true })
+/* footer-copy-js-end */
