@@ -130,3 +130,41 @@ html{scroll-behavior:smooth}
 #klinik .btn{margin-top:1rem}
 .check{display:flex;gap:.7rem;align-items:center;min-height:44px;cursor:pointer}
 .check input{width:20px;height:20px;flex:none}
+nav{align-items:center}
+nav>a,.dd>button{padding:.55rem 1rem;border-radius:12px;font:inherit;font-weight:600;border:0;background:none;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+nav>a:hover,.dd>button:hover,nav>a.on,.dd.has>button,.dd>button[aria-expanded=true]{background:var(--soft);color:var(--blue)}
+.dd{position:relative}
+.dd>button span{display:inline-block;margin-left:.35rem;transition:rotate .3s}
+.dd>button[aria-expanded=true] span{rotate:180deg}
+.sub{position:absolute;top:calc(100% + 10px);right:0;width:290px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 45px #14366f26;visibility:hidden;opacity:0;translate:0 -8px;scale:.97;transform-origin:top right;transition:.25s cubic-bezier(.2,.8,.2,1)}
+.dd>button[aria-expanded=true]+.sub{visibility:visible;opacity:1;translate:0;scale:1}
+.sub a{display:flex;gap:.8rem;align-items:center;padding:.7rem;border-radius:12px;line-height:1.35}
+.sub a:hover,.sub a.on{background:var(--soft);color:var(--blue)}
+.sub i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:var(--soft);font-style:normal;transition:scale .25s}
+.sub a:hover i{scale:1.12;background:#fff}
+header{view-transition-name:head;transition:box-shadow .3s}
+header.up{box-shadow:0 8px 24px #14366f14}
+header::after{content:'';position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(var(--s,0))}
+::view-transition-old(root){animation:.18s both fade reverse}
+::view-transition-new(root){animation:.4s both in}
+@keyframes fade{from{opacity:0}}
+.hero{background-size:220% 220%;animation:flow 12s ease-in-out infinite alternate}
+@keyframes flow{to{background-position:100% 100%}}
+.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;pointer-events:none;animation:ripple .6s forwards}
+@keyframes ripple{to{scale:16;opacity:0}}
+.video{transition:translate .3s,box-shadow .3s}
+.video:hover{translate:0 -5px;box-shadow:0 14px 30px #14366f22}
+.video a{display:inline-block;margin-top:.6rem;color:var(--blue);font-weight:600;font-size:.9rem}
+button.thumb{position:relative;width:100%;padding:0;border:0;overflow:hidden;cursor:pointer}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .5s}
+.thumb span{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#000a;font-size:1.3rem;transition:.25s}
+.thumb:hover img{scale:1.07}
+.thumb:hover span{background:#e62117;scale:1.12}
+@media(max-width:800px){
+nav{align-items:stretch;gap:.2rem;max-height:calc(100dvh - 150px);overflow:auto;flex-wrap:nowrap;box-shadow:0 20px 30px #14366f1f}
+nav.open{animation:in .3s}
+.dd>button{pointer-events:none;font-size:.8rem;opacity:.6;padding:.8rem 1rem .2rem}
+.dd>button span{display:none}
+.dd>button+.sub{position:static;width:auto;visibility:inherit;opacity:1;translate:0;scale:1;border:0;box-shadow:none;padding:0;transition:none}
+}
