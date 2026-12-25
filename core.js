@@ -412,6 +412,9 @@ addEventListener('resize', () => requestAnimationFrame(syncDockH), {
 })
 polishV2()
 /* polish-v2-js-end */
+/* local-img-map-start */
+window.JH_LOCAL_IMG = {}
+/* local-img-map-end */
 /* news-thumb-js-start */
 const OG_MEM = new Map()
 const OG_KEY = 'jh_og_v2:'
@@ -544,8 +547,10 @@ const enhanceNewsThumbs = () => {
     fb.append(top, art, bot)
     box.append(fb)
     c.append(box, body)
-    const manual = c.dataset.img || ''
     const href = c.tagName == 'A' ? (c.getAttribute('href') || '') : ''
+    const lm = window.JH_LOCAL_IMG || {}
+    const mk = Object.keys(lm).find(k => href.includes(k))
+    const manual = c.dataset.img || (mk ? lm[mk] : '')
     if (manual) mountOgImg(box, manual)
     else if (/^https?:\/\//.test(href)) fetchOg(box, href)
   })
