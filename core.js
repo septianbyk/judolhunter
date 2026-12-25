@@ -96,3 +96,120 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;document.querySelectorA
 const mqDesktop=matchMedia('(min-width:801px)')
 mqDesktop.addEventListener?mqDesktop.addEventListener('change',e=>{if(e.matches)closeNav()}):mqDesktop.addListener(e=>{if(e.matches)closeNav()})
 /* modern-js-end */
+/* a11y-edu-js-start */
+const A11Y_ICONS={
+  size:'<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+  contrast:'<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',
+  color:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  status:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+}
+const a11ySvg=(k,s=20)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${A11Y_ICONS[k]||''}</svg>`
+const A11Y_META=[
+  [/ukuran|huruf|font/i,'size','Sesuaikan besar teks agar nyaman dibaca di layar kamu.'],
+  [/kontras/i,'contrast','Perjelas perbedaan warna teks, tombol, dan garis tepi.'],
+  [/buta warna|warna/i,'color','Atur skema warna status agar lebih mudah dibedakan.'],
+  [/contoh status|status/i,'status','Pratinjau langsung warna dan ikon status tiket laporan.']
+]
+const CVD_SWATCH=[
+  [/merah/i,['#0057B8','#8a6d00','#C45100']],
+  [/biru/i,['#007f7f','#a0306a','#C00020']],
+  [/mono/i,['#111827','#6B7280','#D1D5DB']],
+  [/normal/i,['#15803D','#B45309','#B91C1C']]
+]
+function syncA11yPills(){
+  if(document.body.dataset.page!='aksesibilitas')return
+  const p=typeof prefs!='undefined'?prefs:{}
+  document.querySelectorAll('.a11y-opts').forEach(g=>{
+    const btns=[...g.querySelectorAll('[data-act="set"]')]
+    let act=null
+    btns.forEach(b=>{
+      const on=p[b.dataset.k]!=null?String(p[b.dataset.k])==String(b.dataset.v):b.classList.contains('sel')
+      b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')
+      if(on)act=b
+    })
+    let pill=g.querySelector('.a11y-pill')
+    if(!pill){pill=document.createElement('i');pill.className='a11y-pill';pill.setAttribute('aria-hidden','true');g.prepend(pill)}
+    if(act){
+      const init=!g.classList.contains('has-pill')
+      if(init)pill.style.transition='none'
+      pill.style.width=act.offsetWidth+'px';pill.style.height=act.offsetHeight+'px'
+      pill.style.transform=`translate(${act.offsetLeft}px,${act.offsetTop}px)`;pill.style.opacity='1'
+      if(init){pill.offsetWidth;pill.style.transition='';g.classList.add('has-pill')}
+    }else pill.style.opacity='0'
+  })
+}
+function enhanceA11y(){
+  if(document.body.dataset.page!='aksesibilitas')return
+  const root=document.querySelector('#app .view')||document.querySelector('#app')
+  if(!root||root.dataset.a11yEnhanced)return
+  root.dataset.a11yEnhanced='1'
+  const normals=[],h1=root.querySelector('h1');let host=null
+  ;[...root.querySelectorAll('h2')].forEach(h=>{
+    const label=h.textContent.trim(),next=h.nextElementSibling;if(!next)return
+    const meta=A11Y_META.find(([r])=>r.test(label)),key=meta?meta[1]:'status',desc=meta?meta[2]:''
+    const btns=[...next.querySelectorAll('[data-act="set"]')],isPrev=/status/i.test(label)&&!btns.length
+    if(!btns.length&&!isPrev)return
+    const card=document.createElement('section')
+    card.className='a11y-card'+(isPrev?' a11y-preview':'')+(btns.length>=4?' is-quad-card':'')
+    const head=document.createElement('div');head.className='a11y-head'
+    head.innerHTML=`<span class="a11y-ico" aria-hidden="true">${a11ySvg(key,20)}</span><div class="a11y-copy"></div>`
+    const copy=head.querySelector('.a11y-copy')
+    h.parentNode.insertBefore(card,h);copy.appendChild(h)
+    if(desc){const p=document.createElement('p');p.textContent=desc;copy.appendChild(p)}
+    card.appendChild(head)
+    if(btns.length){
+      next.classList.add('a11y-opts');if(btns.length>=4)next.classList.add('is-quad')
+      next.setAttribute('role','group');next.setAttribute('aria-label',label)
+      btns.forEach(b=>{
+        const txt=b.textContent.trim()
+        if(/^normal$/i.test(txt))normals.push(b)
+        if(key=='size'&&!b.querySelector('.sz-a')){
+          const sp=document.createElement('span');sp.className='sz-a'
+          sp.style.fontSize=/kecil/i.test(txt)?'.76em':/besar/i.test(txt)?'1.18em':'.96em'
+          sp.setAttribute('aria-hidden','true');sp.textContent='A';b.prepend(sp)
+        }
+        if(key=='color'&&!b.querySelector('.cvd-dots')){
+          const m=CVD_SWATCH.find(([r])=>r.test(txt))
+          if(m){const dw=document.createElement('span');dw.className='cvd-dots';dw.setAttribute('aria-hidden','true');dw.innerHTML=m[1].map(c=>`<em style="background:${c}"></em>`).join('');b.prepend(dw)}
+        }
+      })
+      card.appendChild(next)
+    }else{
+      const badge=document.createElement('span');badge.className='a11y-live';badge.textContent='Pratinjau langsung';head.appendChild(badge)
+      next.classList.add('a11y-status-grid');[...next.children].forEach(c=>c.classList.add('a11y-status-card'));card.appendChild(next)
+    }
+    host=card.parentNode
+  })
+  if(normals.length&&host){
+    const foot=document.createElement('div');foot.className='a11y-actions'
+    const rb=document.createElement('button');rb.type='button';rb.className='btn alt a11y-reset'
+    rb.innerHTML=`${a11ySvg('reset',17)}<span>Kembalikan ke normal</span>`
+    rb.addEventListener('click',()=>{
+      if(typeof prefs=='undefined'||typeof apply!='function')return
+      normals.forEach(b=>{prefs[b.dataset.k]=b.dataset.v})
+      if(typeof store!='undefined')store.set('prefs',prefs)
+      apply();syncA11yPills();setTimeout(syncA11yPills,80)
+      if(typeof toast=='function')toast('Tampilan dikembalikan ke normal')
+    })
+    foot.appendChild(rb);host.appendChild(foot)
+  }
+  if(h1&&!h1.closest('.a11y-intro')){
+    const intro=document.createElement('div');intro.className='a11y-intro'
+    const sub=h1.nextElementSibling&&h1.nextElementSibling.tagName=='P'?h1.nextElementSibling:null
+    h1.parentNode.insertBefore(intro,h1);intro.appendChild(h1);if(sub)intro.appendChild(sub)
+  }
+  syncA11yPills();requestAnimationFrame(syncA11yPills)
+}
+if(typeof acts!='undefined'&&acts.set&&!acts.set._a11yW){
+  const _s=acts.set,_n=b=>{_s(b);syncA11yPills();requestAnimationFrame(syncA11yPills);setTimeout(syncA11yPills,90)}
+  _n._a11yW=1;acts.set=_n
+}
+if(typeof render=='function'&&!render._a11yW){
+  const _r=render,_nr=function(){_r();enhanceA11y()}
+  _nr._a11yW=1;render=_nr
+}
+addEventListener('resize',()=>requestAnimationFrame(syncA11yPills),{passive:true})
+if(document.fonts?.ready)document.fonts.ready.then(syncA11yPills)
+enhanceA11y()
+/* a11y-edu-js-end */
