@@ -1,8 +1,23 @@
 const file=k=>k=='beranda'?'/':'/'+k
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
-const menu=[['beranda','Beranda'],['Laporan',[['lapor','🚩','Lapor judol','Kirim tautan atau bukti'],['lacak','🔎','Lacak aduan','Cek status tiketmu']]],['Belajar',[['edukasi','📘','Edukasi','Kenali, tonton, simulasi'],['berita','📰','Berita','Kabar terbaru judol']]],['bantuan','Bantuan'],['Lainnya',[['tentang','💬','Tentang & FAQ','Jawaban singkat'],['aksesibilitas','♿','Aksesibilitas','Ukuran huruf dan warna']]]]
-const navHTML=menu.map(([k,v])=>typeof v=='string'?`<a href="${file(k)}" data-k="${k}">${v}</a>`:`<div class="dd"><button aria-expanded="false">${k}<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="sub">${v.map(([h,i,t,d])=>`<a href="${file(h)}" data-k="${h}"><i>${i}</i><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></div>`).join('')
-document.body.innerHTML=`<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="">Judol Hunter</a><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><nav>${navHTML}</nav></header><main id="app" tabindex="-1"></main><div id="toast" role="status"></div><footer><b>Judol Hunter</b><span>Lapor, lacak, dan kenali judi online</span></footer><div class="dock">${[['beranda','🏠','Beranda'],['lapor','🚩','Lapor'],['lacak','🔎','Lacak'],['edukasi','📘','Edukasi']].map(([h,i,t])=>`<a href="${file(h)}"><span>${i}</span>${t}</a>`).join('')}</div>`
+const NAV_ICONS={
+  beranda:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  Laporan:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+  lapor:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  lacak:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  Belajar:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  edukasi:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5a6 3 0 0 0 12 0v-5"/><path d="M22 10v6"/>',
+  berita:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/>',
+  bantuan:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24m5.66 5.66 4.24 4.24m0-14.14-4.24 4.24m-5.66 5.66-4.24 4.24"/>',
+  Lainnya:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  tentang:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  aksesibilitas:'<circle cx="12" cy="4.5" r="2"/><path d="m4 9 8 1.5L20 9"/><path d="M12 10.5V15"/><path d="m9 21 3-6 3 6"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>'
+}
+const navIco=(k,s=18)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[k]||''}</svg>`
+const menu=[['beranda','Beranda'],['Laporan',[['lapor','lapor','Lapor judol','Kirim tautan atau bukti'],['lacak','lacak','Lacak aduan','Cek status tiketmu']]],['Belajar',[['edukasi','edukasi','Edukasi','Kenali, tonton, simulasi'],['berita','berita','Berita','Kabar terbaru judol']]],['bantuan','Bantuan'],['Lainnya',[['tentang','tentang','Tentang & FAQ','Jawaban singkat'],['aksesibilitas','aksesibilitas','Aksesibilitas','Ukuran huruf dan warna']]]]
+const navHTML=menu.map(([k,v])=>typeof v=='string'?`<a href="${file(k)}" data-k="${k}">${navIco(k,17)}${v}</a>`:`<div class="dd"><button aria-expanded="false">${navIco(k,17)}${k}<span class="chev">${navIco('chev',15)}</span></button><div class="sub">${v.map(([h,i,t,d])=>`<a href="${file(h)}" data-k="${h}"><i>${navIco(i,18)}</i><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></div>`).join('')
+document.body.innerHTML=`<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="">Judol Hunter</a><button id="menu" aria-label="Menu" aria-expanded="false"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button><nav>${navHTML}</nav></header><div class="nav-bg" aria-hidden="true"></div><main id="app" tabindex="-1"></main><div id="toast" role="status"></div><footer><b>Judol Hunter</b><span>Lapor, lacak, dan kenali judi online</span></footer><div class="dock">${[['beranda','Beranda'],['lapor','Lapor'],['lacak','Lacak'],['edukasi','Edukasi']].map(([h,t])=>`<a href="${file(h)}"><span>${navIco(h,20)}</span>${t}</a>`).join('')}</div>`
 const $=s=>document.querySelector(s)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
@@ -46,9 +61,9 @@ $('#res').innerHTML=`<div class="view"><br>${found?`<h3>Status: ${demo?'Dalam ve
 tab:b=>{const i=+b.dataset.v;$('#tab').innerHTML=`<div class="view">${grid([signs,[['Keuangan','Uang habis dan utang menumpuk.'],['Keluarga','Kepercayaan dan hubungan terganggu.'],['Data pribadi','Rekening dan identitas bisa disalahgunakan.']],[['Jangan coba-coba','Hindari mendaftar atau deposit.'],['Blokir dan lapor','Laporkan tautan yang kamu temui.'],['Ajak bicara','Ceritakan ke orang tepercaya.']]][i])}</div>`},
 set:b=>{prefs[b.dataset.k]=b.dataset.v;store.set('prefs',prefs);apply();toast('Pengaturan disimpan')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act](b)
-const t=e.target.closest('.dd>button'),open=e.target.id=='menu'&&!$('nav').classList.contains('open')
+const t=e.target.closest('.dd>button'),m=e.target.closest('#menu'),open=!!m&&!$('nav').classList.contains('open')
 document.querySelectorAll('.dd>button').forEach(x=>x.setAttribute('aria-expanded',x==t&&x.getAttribute('aria-expanded')!='true'))
-if(!t){$('nav').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open)}})
+if(!t){const inNav=e.target.closest('nav')&&!e.target.closest('nav a');if(!inNav){$('nav').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);document.body.classList.toggle('nav-open',open)}}})
 document.addEventListener('change',e=>{if(e.target.id=='anon')draft.anon=e.target.checked
 if(e.target.id=='file')addFiles(e.target.files)})
 const thumbs=()=>draft.files.map((f,i)=>`<figure><img src="${f.src}" alt=""><figcaption>${esc(f.name)}</figcaption><button data-act="drop" data-v="${i}" aria-label="Hapus gambar">×</button></figure>`).join('')
@@ -71,3 +86,13 @@ let cat='Semua'
 function filter(){const q=$('#cari').value.toLowerCase();document.querySelectorAll('.news').forEach(c=>c.hidden=!(c.textContent.toLowerCase().includes(q)&&(cat=='Semua'||c.dataset.c==cat)))}
 acts.cat=b=>{cat=b.dataset.v;document.querySelectorAll('[data-act=cat]').forEach(x=>x.classList.toggle('sel',x==b));filter()}
 document.addEventListener('input',e=>{if(e.target.id=='cari')filter();if(e.target.id=='sim'){$('#nv').textContent=e.target.value;$('#out').innerHTML=sim(+e.target.value)}})
+/* modern-js-start */
+const syncHeader=()=>{const h=$('header');if(h)h.classList.toggle('scrolled',scrollY>8)}
+const closeNav=()=>{if(!$('nav')?.classList.contains('open'))return;$('nav').classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false');document.body.classList.remove('nav-open')}
+syncHeader()
+addEventListener('scroll',syncHeader,{passive:true})
+addEventListener('popstate',closeNav)
+addEventListener('keydown',e=>{if(e.key!='Escape')return;document.querySelectorAll('.dd>button[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));if($('nav')?.classList.contains('open')){closeNav();$('#menu')?.focus()}})
+const mqDesktop=matchMedia('(min-width:801px)')
+mqDesktop.addEventListener?mqDesktop.addEventListener('change',e=>{if(e.matches)closeNav()}):mqDesktop.addListener(e=>{if(e.matches)closeNav()})
+/* modern-js-end */
