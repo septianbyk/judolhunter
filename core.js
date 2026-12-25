@@ -213,3 +213,202 @@ addEventListener('resize',()=>requestAnimationFrame(syncA11yPills),{passive:true
 if(document.fonts?.ready)document.fonts.ready.then(syncA11yPills)
 enhanceA11y()
 /* a11y-edu-js-end */
+/* polish-v2-js-start */
+const V2_ICO = {
+  cal: '<rect width="18" height="18" x="3" y="4" rx="2"/>' +
+    '<path d="M16 2v4M8 2v4M3 10h18"/>',
+  ext: '<path d="M7 17 17 7M7 7h10v10"/>',
+  help: '<circle cx="12" cy="12" r="10"/>' +
+    '<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>' +
+    '<path d="M12 17h.01"/>'
+}
+const v2Svg = (k, s = 14) =>
+  `<svg class="ico" width="${s}" height="${s}" ` +
+  `viewBox="0 0 24 24" fill="none" stroke="currentColor" ` +
+  `stroke-width="2" stroke-linecap="round" ` +
+  `stroke-linejoin="round" aria-hidden="true">${V2_ICO[k]}</svg>`
+
+const syncDockH = () => {
+  const dk = document.querySelector('.dock')
+  if (!dk) return
+  const h = dk.offsetHeight
+  if (h > 0) {
+    document.documentElement.style.setProperty('--dock-h', h + 'px')
+  }
+}
+
+const wrapDetails = root => {
+  root.querySelectorAll('details').forEach(d => {
+    if (d.dataset.accReady) return
+    d.dataset.accReady = '1'
+    const sum = d.querySelector(':scope > summary')
+    if (!sum) return
+    const body = document.createElement('div')
+    body.className = 'acc-body'
+    let n = sum.nextSibling
+    while (n) {
+      const nx = n.nextSibling
+      body.appendChild(n)
+      n = nx
+    }
+    if (body.childNodes.length) d.appendChild(body)
+  })
+}
+
+const animDetail = (d, openIt) => {
+  const sum = d.querySelector(':scope > summary')
+  const body = d.querySelector(':scope > .acc-body')
+  if (!sum || !body) { d.open = openIt; return }
+  if (typeof calm == 'function' && calm()) { d.open = openIt; return }
+  if (d._anim) { d._anim.cancel(); d._anim = null }
+  if (d._banim) { d._banim.cancel(); d._banim = null }
+  const cs = getComputedStyle(d)
+  const bY = (parseFloat(cs.borderTopWidth) || 0) +
+    (parseFloat(cs.borderBottomWidth) || 0)
+  const opt = { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' }
+  if (openIt) {
+    const h0 = d.offsetHeight
+    d.style.overflow = 'hidden'
+    d.open = true
+    const h1 = d.offsetHeight
+    const a = d.animate({ height: [h0 + 'px', h1 + 'px'] }, opt)
+    d._anim = a
+    d._banim = body.animate(
+      { opacity: [0, 1], transform: ['translateY(-6px)', 'translateY(0)'] },
+      { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }
+    )
+    a.onfinish = () => {
+      if (d._anim !== a) return
+      d._anim = null
+      d.style.overflow = ''
+      d.style.height = ''
+    }
+  } else {
+    if (!d.open) return
+    const h0 = d.offsetHeight
+    const h1 = sum.offsetHeight + bY
+    d.style.overflow = 'hidden'
+    const a = d.animate({ height: [h0 + 'px', h1 + 'px'] }, opt)
+    d._anim = a
+    d._banim = body.animate(
+      { opacity: [1, 0], transform: ['translateY(0)', 'translateY(-4px)'] },
+      { duration: 170, easing: 'ease' }
+    )
+    a.onfinish = () => {
+      if (d._anim !== a) return
+      d._anim = null
+      d.open = false
+      d.style.overflow = ''
+      d.style.height = ''
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const sum = e.target.closest('details > summary')
+  if (!sum) return
+  const d = sum.parentElement
+  if (!d || !d.dataset.accReady) return
+  e.preventDefault()
+  const willOpen = !d.open
+  if (willOpen && document.body.dataset.page == 'tentang') {
+    d.parentElement?.querySelectorAll(':scope > details[open]').forEach(o => {
+      if (o !== d) animDetail(o, false)
+    })
+  }
+  animDetail(d, willOpen)
+})
+
+const enhanceNews = root => {
+  const isBerita = document.body.dataset.page == 'berita'
+  const dtRe = /\b(20\d{2}|Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\b/
+  root.querySelectorAll('.card').forEach(c => {
+    if (c.dataset.newsReady) return
+    const sm = c.querySelector(':scope > small, :scope > .hint')
+    if (!sm) return
+    const txt = sm.textContent.trim()
+    if (!isBerita && !dtRe.test(txt)) return
+    c.dataset.newsReady = '1'
+    c.classList.add('news-card')
+    const meta = document.createElement('div')
+    meta.className = 'news-meta'
+    const left = document.createElement('div')
+    left.className = 'news-meta-l'
+    const parts = txt.split(',').map(x => x.trim()).filter(Boolean)
+    const dt = document.createElement('span')
+    dt.className = 'news-date'
+    dt.innerHTML = v2Svg('cal', 13)
+    if (parts.length >= 2) {
+      const src = document.createElement('span')
+      src.className = 'news-src'
+      src.textContent = parts[0]
+      dt.append(document.createTextNode(parts.slice(1).join(', ')))
+      left.append(src, dt)
+    } else {
+      dt.append(document.createTextNode(txt))
+      left.append(dt)
+    }
+    meta.append(left)
+    if (c.tagName == 'A') {
+      const ar = document.createElement('span')
+      ar.className = 'news-arrow'
+      ar.setAttribute('aria-hidden', 'true')
+      ar.innerHTML = v2Svg('ext', 15)
+      meta.append(ar)
+    }
+    sm.replaceWith(meta)
+  })
+}
+
+const enhanceTentang = root => {
+  if (document.body.dataset.page != 'tentang') return
+  const h1 = root.querySelector('h1')
+  if (h1 && !h1.closest('.faq-intro')) {
+    const intro = document.createElement('div')
+    intro.className = 'faq-intro'
+    const p = h1.nextElementSibling?.tagName == 'P'
+      ? h1.nextElementSibling : null
+    h1.parentNode.insertBefore(intro, h1)
+    intro.append(h1)
+    if (p) intro.append(p)
+  }
+  const wrap = root.querySelector('.wrap') || root
+  if (!wrap.querySelector('.faq-cta')) {
+    const cta = document.createElement('div')
+    cta.className = 'faq-cta'
+    cta.innerHTML =
+      '<div class="faq-cta-txt">' +
+      '<span class="faq-cta-ico">' + v2Svg('help', 20) + '</span>' +
+      '<div><b>Masih ada pertanyaan lain?</b>' +
+      '<small>Cek kanal bantuan resmi atau kirim laporan baru.</small>' +
+      '</div></div>' +
+      '<div class="faq-cta-btns">' +
+      '<a class="btn alt" href="/bantuan">Bantuan</a>' +
+      '<a class="btn" href="/lapor">Lapor judol</a>' +
+      '</div>'
+    wrap.append(cta)
+  }
+}
+
+const polishV2 = () => {
+  const root = document.querySelector('#app .view') ||
+    document.querySelector('#app')
+  if (root) {
+    wrapDetails(root)
+    enhanceNews(root)
+    enhanceTentang(root)
+  }
+  syncDockH()
+}
+
+if (typeof render == 'function' && !render._v2W) {
+  const _origR = render
+  const _newR = function () { _origR(); polishV2() }
+  _newR._v2W = 1
+  render = _newR
+}
+addEventListener('resize', () => requestAnimationFrame(syncDockH), {
+  passive: true
+})
+polishV2()
+/* polish-v2-js-end */
