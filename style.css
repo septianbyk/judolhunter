@@ -423,3 +423,148 @@ body.hc .a11y-card,body.hc .a11y-opts,body.hc .seg{border-width:2px;background:#
 @media(max-width:680px){.a11y-card{padding:1.05rem;border-radius:18px}.a11y-opts{display:flex;width:100%}.a11y-opts.is-quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.a11y-opts .btn{padding:.55rem .65rem;font-size:.88rem}.a11y-actions{justify-content:stretch}.a11y-reset{width:100%}}
 @media(max-width:520px){.seg{padding:4px;border-radius:16px}.seg button{flex-direction:column;gap:.2rem;font-size:.78rem;padding:.5rem .25rem;min-height:54px;line-height:1.15}}
 /* a11y-edu-css-end */
+/* lapor-footer-start */
+.wrap{padding-bottom:3rem}
+.picks{gap:.9rem}
+.pick{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:1.25rem;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:#fff;
+  box-shadow:var(--shadow-sm,0 4px 12px -4px rgba(20,54,111,.08));
+}
+.pick.on,.pick[aria-pressed=true]{
+  border-color:var(--blue);
+  background:var(--soft);
+  box-shadow:0 0 0 3px rgba(37,99,235,.14),var(--shadow-sm);
+}
+.pick span:has(> svg.ico){
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--blue);
+  margin-bottom:.75rem;
+  font-size:1rem;
+  transition:background-color .2s,color .2s,transform .22s;
+}
+.pick span:has(> svg.ico) .ico{display:block;width:22px;height:22px}
+.pick.on span:has(> svg.ico),.pick[aria-pressed=true] span:has(> svg.ico){
+  background:var(--blue);
+  color:#fff;
+}
+.pick b,.pick strong{line-height:1.28}
+.pick small{margin-top:.15rem;line-height:1.4}
+.drop svg.ico{
+  display:block;
+  width:28px;
+  height:28px;
+  margin:0 auto .5rem;
+  color:var(--blue);
+}
+.actions{margin-top:1.6rem}
+.actions .btn{min-width:136px}
+
+footer{
+  display:block;
+  background:linear-gradient(180deg,#091735 0%,#061229 100%);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:2.2rem 6vw;
+  color:#fff;
+}
+.ft-in{
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:1.25rem 2rem;
+}
+.ft-brand{display:flex;align-items:center;gap:.8rem}
+.ft-brand img{width:32px;height:32px;flex:none}
+.ft-brand b{
+  display:block;
+  font-size:1rem;
+  letter-spacing:-.02em;
+  line-height:1.25;
+}
+.ft-brand span{
+  display:block;
+  font-size:.86rem;
+  color:rgba(255,255,255,.7);
+  line-height:1.35;
+}
+.ft-links{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;align-items:center}
+.ft-links a{
+  font-size:.9rem;
+  font-weight:500;
+  color:rgba(255,255,255,.78);
+  padding:.35rem 0;
+  transition:color .2s;
+}
+body.hc footer{background:#000;border-top:2px solid #fff}
+body.hc .ft-brand span,body.hc .ft-links a{color:#fff}
+
+@media(hover:hover){
+  .pick:hover span:has(> svg.ico){
+    background:var(--blue);
+    color:#fff;
+    transform:scale(1.05);
+  }
+  .ft-links a:hover{color:#fff}
+}
+@media(max-width:800px){
+  .wrap{padding-bottom:2.2rem}
+  footer{
+    padding:1.8rem 1.2rem calc(5.8rem + env(safe-area-inset-bottom));
+  }
+  .ft-in{flex-direction:column;align-items:flex-start;gap:1.1rem}
+  .ft-links{
+    width:100%;
+    padding-top:.9rem;
+    border-top:1px solid rgba(255,255,255,.1);
+    gap:.35rem 1.15rem;
+  }
+  .ft-links a{font-size:.88rem;min-height:36px;display:inline-flex;align-items:center}
+}
+@media(max-width:600px){
+  .picks{grid-template-columns:1fr;gap:.7rem}
+  .pick:has(> b),.pick:has(> strong),.pick:has(> h3){
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr);
+    column-gap:.9rem;
+    row-gap:.12rem;
+    align-items:center;
+    padding:.95rem 1rem;
+  }
+  .pick:has(> b)>span,.pick:has(> strong)>span,.pick:has(> h3)>span{
+    grid-row:1 / span 2;
+    grid-column:1;
+    margin:0;
+  }
+  .pick:has(> b)>b,.pick:has(> strong)>strong,.pick:has(> h3)>h3{
+    grid-column:2;
+    align-self:end;
+  }
+  .pick:has(> b)>small,.pick:has(> strong)>small,.pick:has(> h3)>p{
+    grid-column:2;
+    align-self:start;
+    margin:0;
+  }
+  .pick:has(> div){
+    flex-direction:row;
+    align-items:center;
+    gap:.9rem;
+    padding:.95rem 1rem;
+  }
+  .pick:has(> div)>span{margin:0}
+  .actions{display:flex;gap:.65rem;margin-top:1.35rem}
+  .actions .btn{flex:1;min-width:0;min-height:50px}
+}
+/* lapor-footer-end */
